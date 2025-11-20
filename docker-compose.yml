@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  protein-api:
+    build: .
+    container_name: protein-function-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./best_transformer_model.pt:/app/best_transformer_model.pt:ro
+      - ./Test:/app/Test:ro
+    environment:
+      - MODEL_PATH=best_transformer_model.pt
+      - DEVICE=cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
